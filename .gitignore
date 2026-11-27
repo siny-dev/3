@@ -1,0 +1,12 @@
+.gradle/
+build/
+app/build/
+local.properties
+.autosync.local.properties
+.idea/
+*.iml
+*.apk
+*.aab
+*.p12
+signing.json
+.DS_Store

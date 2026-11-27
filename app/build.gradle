@@ -1,0 +1,122 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'com.android.application'
+}
+
+def appVersionCode = (project.findProperty('appVersionCode') ?: System.getenv('APP_VERSION_CODE') ?: '1').toString().toInteger()
+def appVersionName = (project.findProperty('appVersionName') ?: System.getenv('APP_VERSION_NAME') ?: '1.0.0').toString()
+def instrumentationArgs = [
+    localUpdateManifestUrl: System.getenv('LOCAL_UPDATE_MANIFEST_URL') ?: '',
+    localUpdateVersionCode: System.getenv('LOCAL_UPDATE_VERSION_CODE') ?: '7'
+]
+def selectedInstrumentationTest = System.getenv('LOCAL_INSTRUMENTATION_TEST_CLASS') ?: System.getenv('LOCAL_UPDATE_TEST_CLASS')
+if (selectedInstrumentationTest) instrumentationArgs['class'] = selectedInstrumentationTest
+def releaseSigningValues = [
+    System.getenv('ANDROID_KEYSTORE_PATH'),
+    System.getenv('ANDROID_KEYSTORE_PASSWORD'),
+    System.getenv('ANDROID_KEY_ALIAS'),
+    System.getenv('ANDROID_KEY_PASSWORD')
+]
+def releaseSigningConfigured = releaseSigningValues.every { it != null && !it.trim().isEmpty() }
+
+android {
+    namespace 'com.siny.mobilebasic'
+    compileSdk 37
+
+    defaultConfig {
+        applicationId 'com.siny.apps.app_3_4e07408562'
+        minSdk 26
+        targetSdk 35
+        versionCode appVersionCode
+        versionName appVersionName
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        testInstrumentationRunnerArguments instrumentationArgs
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    if (releaseSigningConfigured) {
+        signingConfigs {
+            release {
+                storeFile file(System.getenv('ANDROID_KEYSTORE_PATH'))
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (releaseSigningConfigured) signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+}
+
+def autosyncProvisionAssets = layout.buildDirectory.dir('generated/autosync-provision/assets').get().asFile
+android.sourceSets.main.assets.srcDir(autosyncProvisionAssets)
+
+def autosyncProvisionOutput = layout.buildDirectory.file('generated/autosync-provision/assets/autosync-provision.json')
+tasks.register('generateAutoSyncProvisioningAsset') {
+    def appMetadata = rootProject.file('mobile-app.json')
+    inputs.file(appMetadata)
+    outputs.file(autosyncProvisionOutput)
+    doLast {
+        if (!appMetadata.isFile()) throw new GradleException('Basic Tool app identity metadata is missing.')
+        def app = new JsonSlurper().parse(appMetadata)
+        String appId = (app.app_id ?: '').toString().trim()
+        def sync = app.sync instanceof Map ? app.sync : [:]
+        String mode = (sync.mode ?: '').toString()
+        if (!appId.matches(/[a-z0-9][a-z0-9._-]{0,63}/) || mode != 'github-repository') {
+            throw new GradleException('Basic Tool requires an app identity and GitHub AutoSync repository.')
+        }
+        String repository = (sync.repository ?: '').toString().trim()
+        String branch = (sync.branch ?: '').toString().trim()
+        String dataPath = (sync.data_path ?: '').toString().trim()
+        if (mode == 'github-repository' &&
+                (!repository.matches(/[A-Za-z0-9-]{1,39}\/autosync-${appId}/) || branch != 'main' || dataPath != "space/${appId}/state.json")) {
+            throw new GradleException('Basic Tool AutoSync GitHub repository binding is invalid.')
+        }
+        File output = autosyncProvisionOutput.get().asFile
+        output.parentFile.mkdirs()
+        output.setText(JsonOutput.prettyPrint(JsonOutput.toJson([
+                schema: 3, app_id: appId, mode: mode,
+                repository: repository, branch: branch, data_path: dataPath
+        ])) + '\n', 'UTF-8')
+    }
+}
+
+tasks.named('preBuild').configure { dependsOn('generateAutoSyncProvisioningAsset') }
+
+tasks.matching { it.name == 'assembleRelease' }.configureEach {
+    doFirst {
+        if (!releaseSigningConfigured) {
+            throw new GradleException('Signed release requires the Basic Tool release command and its locally protected signing key.')
+        }
+        if (appVersionCode <= 0 || !appVersionName.matches(/[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}/)) {
+            throw new GradleException('Release version name/code is invalid.')
+        }
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20250517'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test:core:1.6.1'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}
+
+tasks.withType(Test).configureEach {
+    workingDir rootProject.projectDir
+}

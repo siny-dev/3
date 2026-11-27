@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "app_name": "3",
+  "app_id": "3-4e07408562",
+  "application_id": "com.siny.apps.app_3_4e07408562",
+  "platform": "android",
+  "modules": [
+    "AutoUpdate/1@1.0.20",
+    "AutoSync/1@0.1.13"
+  ],
+  "update_manifest_url": "https://raw.githubusercontent.com/siny-dev/auto-update/main/feeds/3-4e07408562/stable.json",
+  "sync": {
+    "mode": "github-repository",
+    "protocol": "autosync-github-state-v1",
+    "repository": "siny-dev/autosync-3-4e07408562",
+    "branch": "main",
+    "data_path": "space/3-4e07408562/state.json"
+  },
+  "app_code": "3-4e07408562",
+  "repository_name": "3",
+  "module_repositories": {
+    "AutoSync": {
+      "repository": "siny-dev/AutoSync",
+      "branch": "main",
+      "data_path": "space/3-4e07408562"
+    },
+    "AutoSyncData": {
+      "repository": "siny-dev/autosync-3-4e07408562",
+      "branch": "main",
+      "data_path": "space/3-4e07408562/state.json"
+    },
+    "AutoUpdate": {
+      "repository": "siny-dev/auto-update",
+      "branch": "main",
+      "manifest_path": "feeds/3-4e07408562/stable.json",
+      "manifest_url": "https://raw.githubusercontent.com/siny-dev/auto-update/main/feeds/3-4e07408562/stable.json"
+    }
+  }
+}

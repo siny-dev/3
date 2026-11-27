@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "modules": [
+    {
+      "module_id": "AutoUpdate",
+      "version": "1.0.20",
+      "api_major": 1,
+      "manifest_sha256": "a384e32ba08dba00bac69d259cee2801d8b3844a5c29f90a4b335787b792c288"
+    },
+    {
+      "module_id": "AutoSync",
+      "version": "0.1.13",
+      "api_major": 1,
+      "manifest_sha256": "77f09ac5c40f987a729fd1f9330ba44a355e549d8fab191391a9a12a385d3062"
+    }
+  ]
+}

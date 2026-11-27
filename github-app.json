@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "app_name": "3",
+  "app_id": "3-4e07408562",
+  "app_code": "3-4e07408562",
+  "application_id": "com.siny.apps.app_3_4e07408562",
+  "platform": "android",
+  "repository_name": "3",
+  "repository_url": "https://github.com/siny-dev/3",
+  "update_manifest_url": "https://raw.githubusercontent.com/siny-dev/auto-update/main/feeds/3-4e07408562/stable.json",
+  "module_repositories": {
+    "AutoSync": {
+      "repository": "siny-dev/AutoSync",
+      "branch": "main",
+      "data_path": "space/3-4e07408562"
+    },
+    "AutoSyncData": {
+      "repository": "siny-dev/autosync-3-4e07408562",
+      "branch": "main",
+      "data_path": "space/3-4e07408562/state.json"
+    },
+    "AutoUpdate": {
+      "repository": "siny-dev/auto-update",
+      "branch": "main",
+      "manifest_path": "feeds/3-4e07408562/stable.json",
+      "manifest_url": "https://raw.githubusercontent.com/siny-dev/auto-update/main/feeds/3-4e07408562/stable.json"
+    }
+  },
+  "sync": {
+    "mode": "github-repository",
+    "protocol": "autosync-github-state-v1",
+    "repository": "siny-dev/autosync-3-4e07408562",
+    "branch": "main",
+    "data_path": "space/3-4e07408562/state.json"
+  },
+  "modules": [
+    {
+      "module_id": "AutoUpdate",
+      "version": "1.0.20",
+      "api_major": 1,
+      "manifest_sha256": "a384e32ba08dba00bac69d259cee2801d8b3844a5c29f90a4b335787b792c288"
+    },
+    {
+      "module_id": "AutoSync",
+      "version": "0.1.13",
+      "api_major": 1,
+      "manifest_sha256": "77f09ac5c40f987a729fd1f9330ba44a355e549d8fab191391a9a12a385d3062"
+    }
+  ],
+  "clone_url": "https://github.com/siny-dev/3.git",
+  "update_repository": "siny-dev/auto-update"
+}
